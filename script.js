@@ -1,6 +1,6 @@
-// Replace the empty strings below with your real public URLs before publishing.
+// Official public Reps destinations.
 const REPS_LINKS = {
-  appStore: '', // e.g. https://apps.apple.com/au/app/your-app/id123456789
+  appStore: 'https://apps.apple.com/app/id6830516828', // Official App Store listing
   youtube: 'https://www.youtube.com/channel/UCZ26pVyEe-yMoI_5SZRLh7A' // Official channel
 };
 document.querySelectorAll('[data-link]').forEach(link => {
