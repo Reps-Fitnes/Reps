@@ -26,3 +26,14 @@
 .footer-bottom{align-items:center;flex-wrap:wrap;line-height:1.6;column-gap:28px;row-gap:8px}.footer-bottom p{margin:0}.footer-copyright{flex:1 1 330px}.footer-disclaimer{text-align:right}.footer-links a{white-space:nowrap}.pro-section .eyebrow.gold{color:var(--sage)}.pro-header .eyebrow.gold{color:#d7c298}.pro-emblem strong{color:#d7c298}
 @media(max-width:700px){.footer-bottom{display:flex;flex-direction:column;align-items:flex-start;margin-top:20px;padding-top:20px}.footer-copyright{flex:initial}.footer-bottom .footer-copyright span{display:inline;margin:0}.footer-disclaimer{text-align:left}.footer-links{line-height:1.7}}
 
+
+/* Shared footer social links and sub-page nav (28 Nov 2026) */
+.social-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.social-link{display:inline-flex;flex-direction:column;gap:2px;padding:10px 16px;border:1px solid #ffffff26;border-radius:14px;background:#ffffff0a;transition:background .15s,border-color .15s}
+.social-link:hover{background:#ffffff14;border-color:var(--sage)}
+.social-link span{font-weight:800;font-size:13px;color:var(--text)}
+.social-link small{font-size:11px;color:var(--muted)}
+.cta-actions .social-pills{display:flex;flex-wrap:wrap;gap:10px}
+.privacy-topnav{display:flex;gap:26px;font-size:14px;color:#d9dfda}
+.privacy-topnav a:hover,.privacy-topnav a[aria-current]{color:var(--sage)}
+@media(max-width:800px){.privacy-topnav{display:none}}

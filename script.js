@@ -1,13 +1,13 @@
 // Official public Reps destinations.
 const REPS_LINKS = {
-  appStore: 'https://apps.apple.com/app/id6830516828', // Official App Store listing
-  youtube: 'https://www.youtube.com/channel/UCZ26pVyEe-yMoI_5SZRLh7A' // Official channel
+  appStore: 'https://apps.apple.com/app/id6830516828',
+  instagram: 'https://www.instagram.com/reps_f1tness/',
+  youtube: 'https://www.youtube.com/channel/UCZ26pVyEe-yMoI_5SZRLh7A'
 };
+// External links open in a new tab; every link already has a working href.
 document.querySelectorAll('[data-link]').forEach(link => {
-  const type=link.dataset.link;
-  const url=REPS_LINKS[type];
-  if(url && /^https:\/\//.test(url)) { link.href=url;link.target='_blank';link.rel='noopener noreferrer'; }
-  else {link.addEventListener('click',event=>{event.preventDefault();const note=document.querySelector('#link-status');if(note){note.textContent=`${type==='appStore'?'App Store':'YouTube'} link will be added before launch.`;note.scrollIntoView({behavior:'smooth',block:'center'});}else{alert('This link will be added before launch.');}});}
+  const url = REPS_LINKS[link.dataset.link];
+  if (url) { link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
 });
 const y=document.querySelector('#year'); if(y)y.textContent=new Date().getFullYear();
 
