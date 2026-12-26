@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<meta name="theme-color" content="#202420"/>
+<title>Connect to Reps | Reps: Train &amp; Track</title>
+<link href="../styles.css" rel="stylesheet"/>
+<link rel="icon" href="../reps-wing-transparent.ico" sizes="any"/>
+<style>
+  body{min-height:100vh;display:flex;flex-direction:column}
+  .connect{flex:1;display:grid;place-items:center;padding:40px 20px}
+  .card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px 28px}
+  .card img.logo{height:30px;display:block;margin-bottom:26px}
+  .card h1{font-size:26px;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+  .card p{color:var(--muted);line-height:1.55;margin:0 0 18px;font-size:15px}
+  .card ul{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:10px}
+  .card li{display:flex;gap:10px;font-size:15px;line-height:1.45}
+  .card li::before{content:"✓";color:var(--sage);font-weight:800}
+  .card li.no::before{content:"✕";color:var(--muted)}
+  .actions{display:grid;gap:10px}
+  .actions button{width:100%;font:inherit;font-weight:800;font-size:15px;border-radius:100px;padding:15px 20px;cursor:pointer;border:1px solid transparent}
+  .primary{background:var(--sage);color:#172019}
+  .secondary{background:#ffffff12;color:var(--text);border-color:#ffffff26!important}
+  .actions button:disabled{opacity:.55;cursor:default}
+  label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px}
+  input[type=email]{width:100%;font:inherit;font-size:16px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--text)}
+  .who{font-size:13px;color:var(--muted);margin-top:18px;text-align:center}
+  .who button{background:none;border:0;color:var(--sage);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+  .note{font-size:13px;color:var(--muted);margin-top:16px}
+  .error{color:#f0a39a}
+  .app{color:var(--text);font-weight:800}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="connect">
+  <section class="card" aria-live="polite">
+    <img class="logo" src="../assets/reps-wordmark-clean.png" alt="Reps"/>
+
+    <div id="loading"><p>Loading…</p></div>
+
+    <div id="signin" hidden>
+      <h1>Sign in to Reps</h1>
+      <p>An app wants to connect to your Reps account. Sign in with the account you use in Reps.</p>
+      <div class="actions">
+        <button class="secondary" id="apple">Continue with Apple</button>
+        <button class="secondary" id="google">Continue with Google</button>
+      </div>
+      <form id="emailForm">
+        <label for="email">Or get a sign-in link by email</label>
+        <input id="email" type="email" autocomplete="email" required placeholder="you@example.com"/>
+        <div class="actions" style="margin-top:10px"><button class="primary" type="submit" id="emailButton">Email me a link</button></div>
+      </form>
+      <p class="note" id="emailSent" hidden>Check your email and open the link on this device to continue.</p>
+    </div>
+
+    <div id="consent" hidden>
+      <h1>Allow <span class="app" id="clientName">this app</span> to use Reps?</h1>
+      <p>It will be able to:</p>
+      <ul>
+        <li>See your planned workouts</li>
+        <li>Add, move and change planned workouts, and mark them done or skipped</li>
+        <li class="no">It can't see your workout history, notes, photos, Health data or friends</li>
+      </ul>
+      <div class="actions">
+        <button class="primary" id="allow">Allow</button>
+        <button class="secondary" id="deny">Don't Allow</button>
+      </div>
+      <p class="note" id="returnTo" hidden></p>
+      <p class="note">Only allow apps you trust and just tried to connect. You can disconnect it at any time from the app you connected, or by contacting getrepsapp@gmail.com.</p>
+      <p class="who">Signed in as <span id="email-shown"></span> · <button id="signout">Not you?</button></p>
+    </div>
+
+    <div id="message" hidden><h1 id="messageTitle"></h1><p id="messageText"></p></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script>
+{
+  const SUPABASE_URL = "https://lzyzoelsgbwsdendqqmj.supabase.co";
+  // Publishable key: safe in a web page; every request is limited by row-level security.
+  const SUPABASE_KEY = "sb_publishable_t1QQVTTVlzrZYbfZoeKAQg_UK-xCQYg";
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => { for (const s of ["loading", "signin", "consent", "message"]) $(s).hidden = s !== id; };
+  const fail = (title, text) => { $("messageTitle").textContent = title; $("messageText").textContent = text; $("messageText").className = "error"; show("message"); };
+
+  const params = new URLSearchParams(location.search);
+  const authorizationId = params.get("authorization_id");
+  // Where Apple, Google and email links come back to: this page, with only the authorization ID.
+  const returnURL = location.origin + location.pathname + "?authorization_id=" + encodeURIComponent(authorizationId || "");
+  const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true } });
+
+  async function start() {
+    if (!authorizationId) { fail("Nothing to connect", "Open this page from the app you're connecting to Reps."); return; }
+    const { data: { session } } = await client.auth.getSession();
+    if (!session) { show("signin"); return; }
+    const { data, error } = await client.auth.oauth.getAuthorizationDetails(authorizationId);
+    if (error || !data) { fail("This request has expired", (error && error.message) || "Go back to the app you're connecting and try again."); return; }
+    if (!data.authorization_id && data.redirect_url) { location.replace(data.redirect_url); return; }  // already approved before
+    $("clientName").textContent = (data.client && data.client.name) || "this app";
+    try {
+      const host = new URL(data.redirect_uri).host;
+      $("returnTo").textContent = "After you choose, you'll go back to " + host + ".";
+      $("returnTo").hidden = false;
+    } catch (_) {}
+    $("email-shown").textContent = (session.user && session.user.email) || "your Reps account";
+    show("consent");
+  }
+
+  async function decide(allow) {
+    $("allow").disabled = $("deny").disabled = true;
+    const { data, error } = allow
+      ? await client.auth.oauth.approveAuthorization(authorizationId)
+      : await client.auth.oauth.denyAuthorization(authorizationId);
+    if (error || !data || !data.redirect_url) { $("allow").disabled = $("deny").disabled = false; fail("Couldn't finish connecting", (error && error.message) || "Please try again."); return; }
+    location.replace(data.redirect_url);
+  }
+
+  async function social(provider) {
+    const { error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo: returnURL } });
+    if (error) fail("Couldn't start sign-in", error.message);
+  }
+
+  $("apple").addEventListener("click", () => social("apple"));
+  $("google").addEventListener("click", () => social("google"));
+  $("emailForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    $("emailButton").disabled = true;
+    // Existing Reps accounts only: create your account in the Reps app first.
+    const { error } = await client.auth.signInWithOtp({ email: $("email").value.trim(), options: { emailRedirectTo: returnURL, shouldCreateUser: false } });
+    $("emailButton").disabled = false;
+    if (error) { $("emailSent").textContent = error.message; $("emailSent").className = "note error"; }
+    else { $("emailSent").textContent = "Check your email and open the link on this device to continue."; $("emailSent").className = "note"; }
+    $("emailSent").hidden = false;
+  });
+  $("allow").addEventListener("click", () => decide(true));
+  $("deny").addEventListener("click", () => decide(false));
+  $("signout").addEventListener("click", async () => { await client.auth.signOut(); show("signin"); });
+
+  start().catch((e) => fail("Something went wrong", e && e.message ? e.message : String(e)));
+}
+</script>
+</body>
+</html>
