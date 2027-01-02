@@ -38,6 +38,7 @@ if (colours) {
   colours.querySelectorAll('input').forEach(input => input.addEventListener('change', () => {
     shot.src = input.dataset.shot; shot.alt = 'Reps Home in ' + input.value;
     colours.style.setProperty('--tone', input.dataset.tone);
+    colours.querySelector('.colour-name').textContent = input.value;
   }));
 }
 

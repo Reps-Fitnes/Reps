@@ -102,12 +102,13 @@ button{font:inherit;color:inherit}
 .colours{--tone:#cddacb;background:var(--tone);transition:background .35s;overflow:hidden;padding-bottom:0}
 .colours .split{align-items:end}
 .colours .words{padding-bottom:clamp(72px,10vw,150px)}
-.swatches{display:flex;gap:12px;margin:34px 0 14px;border:0;padding:0}
+.swatches{display:grid;grid-template-columns:repeat(6,52px);gap:14px 16px;margin:34px 0 14px;border:0;padding:0}
 .swatches label{position:relative;cursor:pointer}
 .swatches input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
-.swatches span{display:block;width:58px;height:58px;border-radius:50%;background:var(--c);border:4px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px transparent}
+.swatches span{display:block;width:52px;height:52px;border-radius:50%;background:var(--c);border:4px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px transparent}
 .swatches input:checked+span{box-shadow:0 0 0 3px var(--ink)}
 .swatches input:focus-visible+span{outline:3px solid var(--pull);outline-offset:5px}
+.colour-name{font-weight:600}
 .colours .device{width:min(360px,100%);margin:0 auto -150px}
 
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(28px,5vw,80px);margin-top:54px}
@@ -188,6 +189,7 @@ footer .legal{margin-top:38px;font-size:.84rem;color:#93a396;max-width:none}
   footer ul{margin-left:0}
 }
 @media(max-width:560px){
+  .swatches{grid-template-columns:repeat(6,1fr);gap:12px}.swatches span{width:44px;height:44px}
   body{font-size:16px}
   .top .wrap{gap:10px;padding-block:13px}.top .logo img{height:34px}
   .hero-copy .btn{width:100%}
